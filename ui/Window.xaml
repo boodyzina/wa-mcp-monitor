@@ -1,0 +1,219 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="WA MCP" WindowStartupLocation="CenterScreen" Background="#101316" Foreground="#F4F6F7"
+ FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+ Width="850" Height="674" MinWidth="640" MinHeight="475" WindowStyle="None" ResizeMode="CanResize">
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="50" CornerRadius="0" GlassFrameThickness="0" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <Window.Resources>
+  <SolidColorBrush x:Key="Mint" Color="#59E5B0"/>
+  <SolidColorBrush x:Key="Soft" Color="#ABB5BA"/>
+  <SolidColorBrush x:Key="Line" Color="#292F34"/>
+  <SolidColorBrush x:Key="Panel" Color="#181C20"/>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#B9C1C7"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+   <Setter Property="Padding" Value="11,6"/><Setter Property="MinHeight" Value="34"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Border x:Name="Shell" CornerRadius="8" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+      <Grid>
+       <Border CornerRadius="7" Name="Hover" Background="White" Opacity="0"/>
+       <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Grid>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Opacity" Value=".08"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Hover" Property="Opacity" Value=".17"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#ECFFF8"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="{StaticResource Mint}"/><Setter Property="Foreground" Value="#0B2B20"/>
+   <Setter Property="Padding" Value="16,8"/><Setter Property="MinHeight" Value="39"/>
+  </Style>
+  <Style x:Key="Outlined" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="BorderBrush" Value="#353D42"/><Setter Property="Background" Value="#1D2226"/>
+   <Setter Property="Foreground" Value="#E2E7E9"/><Setter Property="Padding" Value="12,7"/>
+  </Style>
+  <Style x:Key="WindowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Width" Value="39"/><Setter Property="Padding" Value="0"/>
+  </Style>
+  <Style x:Key="Heading" TargetType="TextBlock">
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="24"/>
+  </Style>
+  <Style x:Key="Info" TargetType="TextBlock">
+   <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="21"/>
+   <Setter Property="Foreground" Value="{StaticResource Soft}"/>
+  </Style>
+  <Style TargetType="ScrollBar"><Setter Property="Width" Value="9"/><Setter Property="Template">
+   <Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Grid Background="Transparent"><Track Name="PART_Track" IsDirectionReversed="True" Margin="1,3">
+     <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+     <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border CornerRadius="4" Background="#505B60"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+     <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+    </Track></Grid>
+   </ControlTemplate></Setter.Value>
+  </Setter></Style>
+ </Window.Resources>
+ <Grid Name="Base" Background="#101316">
+  <Grid.RowDefinitions><RowDefinition Height="66"/><RowDefinition Height="*"/><RowDefinition Height="59"/></Grid.RowDefinitions>
+  <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Background="#13171A">
+   <Grid Margin="26,0,10,0">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <Viewbox Width="33" Height="33">
+      <Canvas Width="34" Height="34">
+       <Path Data="M10,3 H24 Q32,3 32,11 V20 Q32,28 24,28 H16 L8,33 V28 Q2,27 2,20 V11 Q2,3 10,3Z" Fill="#59E5B0"/>
+       <Path Data="M8 16 H12 L15 10 L19 21 L22 15 H26" Stroke="#0D3027" StrokeThickness="2.3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      </Canvas>
+     </Viewbox>
+     <TextBlock Text="WA MCP" FontWeight="Bold" FontSize="19" VerticalAlignment="Center" Margin="10,0,0,0"/>
+    </StackPanel>
+    <StackPanel Name="Nav" WindowChrome.IsHitTestVisibleInChrome="True" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+     <Button Name="Overview" Margin="2,0" ToolTip="Overview  (Ctrl+1)"/>
+     <Button Name="Agents" Margin="2,0" ToolTip="Agent setup  (Ctrl+2)"/>
+     <Button Name="Activity" Margin="2,0" ToolTip="Activity  (Ctrl+3)"/>
+    </StackPanel>
+    <StackPanel WindowChrome.IsHitTestVisibleInChrome="True" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+     <Button Name="Settings" ToolTip="Settings (Ctrl+4)" AutomationProperties.Name="Settings" Style="{StaticResource WindowButton}"/>
+     <Border Width="1" Height="18" Background="{StaticResource Line}" Margin="8,0"/>
+     <Button Name="Minimize" ToolTip="Minimize" Style="{StaticResource WindowButton}"/>
+     <Button Name="Maximize" ToolTip="Maximize" Style="{StaticResource WindowButton}"/>
+     <Button Name="Dismiss" ToolTip="Hide in system tray" Style="{StaticResource WindowButton}"/>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <ScrollViewer Name="Scroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False" CanContentScroll="False">
+   <Grid Name="ContentArea" Margin="32,24,32,22" MaxWidth="1080" VerticalAlignment="Top">
+    <StackPanel Name="Home">
+     <Border CornerRadius="16" BorderThickness="1" Name="Hero" BorderBrush="#2A4940" Background="#132C25">
+      <Grid MinHeight="196">
+       <Grid Name="Art" IsHitTestVisible="False"/>
+       <StackPanel Name="Summary" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="28,22,16,22">
+        <StackPanel Orientation="Horizontal">
+         <Border Name="Symbol" VerticalAlignment="Center" Margin="0,4,13,0"/>
+         <TextBlock Name="Headline" FontSize="38" FontWeight="SemiBold" Foreground="#F4FFFA"/>
+        </StackPanel>
+        <TextBlock Name="Message" Margin="1,4,0,20" TextWrapping="Wrap" FontSize="15" Foreground="#C0D6CE" LineHeight="21"/>
+        <Button Name="Primary" HorizontalAlignment="Left" Style="{StaticResource Action}"/>
+       </StackPanel>
+      </Grid>
+     </Border>
+     <DockPanel Margin="0,19,0,11" LastChildFill="False">
+      <TextBlock FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" Text="Connection checks"/>
+      <Button Name="Refresh" DockPanel.Dock="Right" Padding="8,4" ToolTip="Refresh status  (F5)" Margin="5,0,-6,0"/>
+      <TextBlock DockPanel.Dock="Right" Name="Checked" FontSize="13" Foreground="{StaticResource Soft}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="14">
+      <StackPanel Name="Checks" Margin="21,2"/>
+     </Border>
+    </StackPanel>
+    <StackPanel Name="Setup" Visibility="Collapsed">
+     <TextBlock Style="{StaticResource Heading}" Text="Connect an agent"/>
+     <TextBlock Margin="0,6,0,20" Style="{StaticResource Info}" Text="Choose a client on this PC. The configuration uses a Windows-protected credential."/>
+     <StackPanel Orientation="Horizontal" Name="Clients" Margin="0,0,0,20"/>
+     <TextBlock Name="How" TextWrapping="Wrap" LineHeight="22" FontSize="15" Margin="0,0,0,13"/>
+     <Border CornerRadius="12" Background="#0B0E10" BorderBrush="#30383D" BorderThickness="1">
+      <StackPanel>
+       <DockPanel Margin="17,8,9,8">
+        <Button DockPanel.Dock="Right" Name="CopyCode"/>
+        <TextBlock Name="FileType" Foreground="{StaticResource Soft}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+       </DockPanel>
+       <Border BorderBrush="#282E33" BorderThickness="0,1,0,0" Padding="17,15,17,18">
+        <TextBox Name="Code" IsReadOnly="True" TextWrapping="Wrap" TextBlock.LineHeight="20" Foreground="#ACEBD1" Background="Transparent" FontFamily="Consolas" FontSize="14" BorderThickness="0" VerticalScrollBarVisibility="Auto" MaxHeight="180" AutomationProperties.Name="Client configuration"/>
+       </Border>
+      </StackPanel>
+     </Border>
+     <TextBlock Name="Verify" Margin="0,14,0,14" Style="{StaticResource Info}"/>
+     <StackPanel Orientation="Horizontal"><Border Name="TrustIcon" Margin="0,0,9,0"/><TextBlock FontWeight="SemiBold" Text="Only connect agents you trust"/></StackPanel>
+     <TextBlock Margin="0,5,0,0" Style="{StaticResource Info}" Text="Agents can read archived conversations and send messages. Keep approval for sends enabled in your client. Never paste authorization headers into a chat."/>
+    </StackPanel>
+    <StackPanel Name="Log" Visibility="Collapsed">
+     <TextBlock Style="{StaticResource Heading}" Text="Connection activity"/>
+     <TextBlock Style="{StaticResource Info}" Margin="0,6,0,20" Text="Status changes since the monitor started, newest first. Message content stays out of this log."/>
+     <Border CornerRadius="14" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="20,2"><StackPanel Name="Events"/></Border>
+    </StackPanel>
+    <StackPanel Name="Preferences" Visibility="Collapsed">
+     <TextBlock Style="{StaticResource Heading}" Text="Settings"/>
+     <TextBlock Style="{StaticResource Info}" Margin="0,5,0,22" Text="Manage Windows startup and the WhatsApp account linked to this PC."/>
+     <Border CornerRadius="14" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="20,14">
+      <DockPanel LastChildFill="True">
+       <Button Name="StartupToggle" DockPanel.Dock="Right" Margin="18,0,0,0" VerticalAlignment="Center" Style="{StaticResource Outlined}"/>
+       <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="Start with Windows"/>
+        <TextBlock Name="StartupDetail" Style="{StaticResource Info}" Margin="0,4,0,0"/>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+     <TextBlock Margin="0,21,0,10" FontSize="19" FontWeight="SemiBold" Text="WhatsApp connection"/>
+     <Border CornerRadius="14" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="20,14">
+      <StackPanel>
+       <DockPanel LastChildFill="True">
+        <Button Name="DisconnectAccount" DockPanel.Dock="Right" Margin="18,0,0,0" VerticalAlignment="Center" Style="{StaticResource Outlined}"/>
+        <StackPanel>
+         <TextBlock Name="DisconnectTitle" FontSize="16" FontWeight="SemiBold" Text="Disconnect"/>
+         <TextBlock Name="DisconnectDetail" Style="{StaticResource Info}" Margin="0,4,0,0"/>
+        </StackPanel>
+       </DockPanel>
+       <Border Height="1" Background="{StaticResource Line}" Margin="0,14"/>
+       <DockPanel LastChildFill="True">
+        <Button Name="SwitchAccount" DockPanel.Dock="Right" Margin="18,0,0,0" VerticalAlignment="Center" Style="{StaticResource Outlined}"/>
+        <StackPanel>
+         <TextBlock FontSize="16" FontWeight="SemiBold" Text="Switch account"/>
+         <TextBlock Style="{StaticResource Info}" Margin="0,4,0,0" Text="Keep the previous account’s archive separate and scan a QR code with another phone."/>
+        </StackPanel>
+       </DockPanel>
+       <Border Name="AccountConfirm" Visibility="Collapsed" BorderBrush="#74604A" BorderThickness="1" CornerRadius="10" Margin="0,15,0,0" Padding="12" Background="#2B2520">
+        <StackPanel>
+         <TextBlock Name="AccountConfirmText" Style="{StaticResource Info}" Foreground="#F5DDC0"/>
+         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+          <Button Name="AccountContinue" Style="{StaticResource Outlined}"/>
+          <Button Name="AccountCancel" Margin="6,0,0,0" Content="Cancel"/>
+         </StackPanel>
+        </StackPanel>
+       </Border>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+    <StackPanel Name="About" Visibility="Collapsed">
+     <TextBlock Style="{StaticResource Heading}" Text="WA MCP"/>
+     <TextBlock Style="{StaticResource Info}" Margin="0,4,0,20" Text="An independent Windows app by AZ Digital. Not affiliated with WhatsApp or Meta."/>
+     <StackPanel Name="Facts"/>
+     <Button Name="Licenses" Margin="0,16,0,0" Style="{StaticResource Outlined}" Content="Source and licenses" HorizontalAlignment="Left"/>
+    </StackPanel>
+    <StackPanel Name="Link" Visibility="Collapsed">
+     <TextBlock Style="{StaticResource Heading}" Text="Link your phone"/>
+     <TextBlock Style="{StaticResource Info}" Margin="0,4,0,25" Text="Use WhatsApp on your own phone. Keep this code private."/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="268"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Border Background="White" CornerRadius="14" Padding="6" Width="268" Height="268" VerticalAlignment="Top">
+       <Grid><TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#162722" Text="Waiting for a new code…"/><Image Name="QR" Width="256" Height="256" RenderOptions.BitmapScalingMode="NearestNeighbor"/></Grid>
+      </Border>
+      <StackPanel Grid.Column="1" Margin="28,0,0,0" VerticalAlignment="Center">
+       <StackPanel Name="Steps"/>
+       <Button Name="CancelQR" Style="{StaticResource Outlined}" HorizontalAlignment="Left" Content="Hide QR code" Margin="0,12,0,0"/>
+      </StackPanel>
+     </Grid>
+     <TextBlock Margin="0,22,0,0" Style="{StaticResource Info}" Text="After linking, WhatsApp syncs message history to a local archive on this PC. You can unlink this device from your phone at any time."/>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+  <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Background="#13171A">
+   <Grid Margin="26,0,23,0">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <Button Name="AboutButton" ToolTip="About WA MCP" Padding="4,4"/>
+     <Border Width="1" Height="17" Background="#374046" Margin="11,0,11,0"/>
+     <Button Name="Endpoint" ToolTip="Copy the local MCP address" Padding="5,4"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+     <TextBlock Name="ConfirmLabel" VerticalAlignment="Center" Foreground="#E9C5BB" Margin="0,0,9,0"/>
+     <Button Name="CancelStop" Visibility="Collapsed" Margin="0,0,6,0" Content="Cancel"/>
+     <Button Name="Power" Style="{StaticResource Outlined}"/>
+    </StackPanel>
+   </Grid>
+  </Border>
+ </Grid>
+</Window>

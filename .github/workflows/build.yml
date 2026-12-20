@@ -1,0 +1,167 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    env:
+      # Releases (v* tags) are signed through SignPath once the repository variables are set.
+      # Every other build runs the same steps without signing.
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.3'   # same Go as the upstream server's own release build
+          cache: false
+
+      - name: Install PyInstaller
+        run: python -m pip install --disable-pip-version-check pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
+
+      - name: Check the tag matches VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          $version = (Get-Content -Raw VERSION).Trim()
+          if ("${{ github.ref_name }}" -ne "v$version") { throw "Tag ${{ github.ref_name }} does not match VERSION $version." }
+
+      # Stage 1: server (from the pinned upstream source), window and headers helper.
+      - name: Build parts
+        run: ./build-fast-monitor.ps1 -Stage parts
+
+      - name: Upload parts for signing
+        id: parts
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-parts
+          path: build/parts/
+          if-no-files-found: error
+
+      - name: Sign parts
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: parts
+          github-artifact-id: ${{ steps.parts.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/parts
+
+      # Stage 2: the installed app. It pins the hash of the (signed) server.
+      - name: Build runtime
+        run: ./build-fast-monitor.ps1 -Stage runtime
+
+      - name: Upload runtime for signing
+        id: runtime
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-runtime
+          path: build/runtime-exe/
+          if-no-files-found: error
+
+      - name: Sign runtime
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: runtime
+          github-artifact-id: ${{ steps.runtime.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/runtime-exe
+
+      # Stage 3: the one-file installer around the signed runtime.
+      - name: Build installer
+        run: ./build-fast-monitor.ps1 -Stage installer
+
+      - name: Upload installer for signing
+        id: installer
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-installer
+          path: build/installer/
+          if-no-files-found: error
+
+      - name: Sign installer
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.installer.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/installer
+
+      # Smart App Control blocks any unsigned program or library, so check every one.
+      - name: Check signatures
+        run: |
+          $ours = @(Get-ChildItem build/parts, build/runtime-exe, build/installer -File)
+          $bundled = @(Get-ChildItem whatsapp-monitor-package/dist/runtime/_internal -Recurse -File -Include *.exe, *.dll, *.pyd |
+              Where-Object Name -ne 'AZView.exe')
+          $bad = @()
+          foreach ($file in $bundled + $(if ($env:SIGN -eq 'true') { $ours } else { @() })) {
+              $sig = Get-AuthenticodeSignature $file.FullName
+              if ($sig.Status -ne 'Valid') { $bad += "$($sig.Status)  $($file.FullName)" }
+          }
+          foreach ($file in $ours) {
+              $sig = Get-AuthenticodeSignature $file.FullName
+              "{0,-10} {1,-40} {2}" -f $sig.Status, $file.Name, $sig.SignerCertificate.Subject
+          }
+          if ($bad) { $bad; throw "$($bad.Count) file(s) are not validly signed." }
+          "All $($bundled.Count) bundled libraries carry valid signatures."
+
+      - name: Collect release files
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item 'build/installer/WhatsApp MCP Monitor.exe' out/
+          Copy-Item 'Open-source notices.txt' out/
+          Get-ChildItem out -File | ForEach-Object {
+              "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
+          } | Set-Content -Encoding ascii out/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.SIGN == 'true' && 'wa-mcp-monitor-signed' || 'wa-mcp-monitor-unsigned' }}
+          path: out/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wa-mcp-monitor-*
+          path: out
+          merge-multiple: true
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" out/* --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes

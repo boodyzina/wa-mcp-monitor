@@ -1,0 +1,36 @@
+# Build outputs (CI rebuilds all of these from source)
+/build/
+/whatsapp-mcp-build/
+/whatsapp-monitor-package/
+/store/src/
+/store/validation/
+/store/tmp*/
+/ui/*.exe
+/ui/*.png
+build_info.py
+version_info.txt
+*.syso
+
+# Microsoft SDK tools are not ours to redistribute; use the Windows SDK installed on the machine
+/store/sdk/
+
+# Logs, caches and local test fixtures
+*.log
+__pycache__/
+/whatsapp-one-file-check-*/
+/isolated-test/
+/store/isolated-test/
+
+# One-off script for updating the maintainer's own installation
+/install-settings-update.ps1
+
+# Never publish credentials, sessions or signing keys
+*.dpapi
+*.db
+*.db-wal
+*.db-shm
+*.wal
+*.pfx
+*.p12
+*.snk
+.env

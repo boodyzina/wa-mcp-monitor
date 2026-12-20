@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "parts": the zip uploaded by the "Upload parts for signing" step. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="whatsapp-mcp.exe" product-name="WA MCP Monitor">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="AZView.exe" product-name="WA MCP Monitor">
+      <authenticode-sign />
+    </pe-file>
+    <powershell-file path="whatsapp-mcp-headers.ps1">
+      <authenticode-sign />
+    </powershell-file>
+  </zip-file>
+</artifact-configuration>

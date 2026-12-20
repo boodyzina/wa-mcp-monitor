@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "runtime": the zip uploaded by the "Upload runtime for signing" step. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="monitor-runtime.exe" product-name="WA MCP Monitor">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>
