@@ -21,7 +21,7 @@ QR code, and gives agents the local connection details.
 
 ## Download
 
-Get `WhatsApp MCP Monitor.exe` from the [latest release](https://github.com/boodyzina/wa-mcp-monitor/releases/latest).
+Get `WhatsApp-MCP-Monitor.exe` from the [latest release](https://github.com/boodyzina/wa-mcp-monitor/releases/latest).
 Each release lists SHA-256 checksums in `SHA256SUMS.txt`, and every file is built by
 [GitHub Actions](.github/workflows/build.yml) from the tagged source.
 

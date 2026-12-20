@@ -137,8 +137,9 @@ jobs:
       - name: Collect release files
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
-          Copy-Item 'build/installer/WhatsApp MCP Monitor.exe' out/
-          Copy-Item 'Open-source notices.txt' out/
+          # Release file names have no spaces: GitHub would turn them into dots and break SHA256SUMS.txt.
+          Copy-Item 'build/installer/WhatsApp MCP Monitor.exe' out/WhatsApp-MCP-Monitor.exe
+          Copy-Item 'Open-source notices.txt' out/Open-source-notices.txt
           Get-ChildItem out -File | ForEach-Object {
               "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
           } | Set-Content -Encoding ascii out/SHA256SUMS.txt
