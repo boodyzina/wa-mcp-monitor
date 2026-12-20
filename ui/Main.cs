@@ -22,6 +22,7 @@ class Status {
     public string service{get;set;} public string wa{get;set;} public string mcp{get;set;}
     public bool owned{get;set;} public bool retry{get;set;} public bool show{get;set;}
     public bool paused{get;set;} public string startup{get;set;} public string startup_note{get;set;}
+    public bool can_uninstall{get;set;}
     public string hint{get;set;} public string time{get;set;} public string qr{get;set;}
     public string helper{get;set;} public string busy{get;set;} public string[] events{get;set;}
 }
@@ -36,7 +37,7 @@ partial class MonitorView {
     string current="Home", action="check", history="",lastQr=null;
     string accountAction="";
     int client;
-    bool confirming, waiting, openingQR;
+    bool confirming, waiting, openingQR, uninstalling;
     readonly TextBlock[] states=new TextBlock[3], titles=new TextBlock[3];
     readonly Border[] dots=new Border[3];
     readonly Button[] clients=new Button[3];
@@ -158,6 +159,9 @@ partial class MonitorView {
         });
         Click("SwitchAccount",()=>{accountAction="switch_account"; Preferences(); Btn("AccountContinue").Focus();});
         Click("AccountCancel",()=>{accountAction="";Preferences();});
+        Click("Uninstall",()=>{uninstalling=true;Preferences();Btn("UninstallContinue").Focus();});
+        Click("UninstallCancel",()=>{uninstalling=false;Preferences();});
+        Click("UninstallContinue",()=>{Btn("UninstallContinue").IsEnabled=Btn("UninstallCancel").IsEnabled=false;Send("uninstall");});
         Click("AccountContinue",()=>{
             string command=accountAction;
             accountAction="";
@@ -333,6 +337,11 @@ partial class MonitorView {
         Label(Btn("DisconnectAccount"),offline?"Reconnect":"Disconnect","",white);
         Label(Btn("SwitchAccount"),"Switch account","",white);
         Btn("DisconnectAccount").IsEnabled=Btn("SwitchAccount").IsEnabled=!waiting;
+        var removable=s.can_uninstall?Visibility.Visible:Visibility.Collapsed;
+        T("RemoveHeading").Visibility=removable;Get<Border>("RemoveSection").Visibility=removable;
+        Label(Btn("Uninstall"),"Uninstall","",white);
+        Btn("Uninstall").IsEnabled=!uninstalling;
+        Get<Border>("UninstallConfirm").Visibility=uninstalling?Visibility.Visible:Visibility.Collapsed;
         Get<Border>("AccountConfirm").Visibility=accountAction==""?Visibility.Collapsed:Visibility.Visible;
         if(accountAction=="")return;
         T("AccountConfirmText").Text=accountAction=="disconnect"?

@@ -12,7 +12,35 @@ import sys
 from threading import Thread
 from tkinter import messagebox
 
+import whatsapp_setup
 from whatsapp_setup import client_command, notice_path, startup_status
+
+UNINSTALL_PROMPT = ("Uninstall WhatsApp MCP Monitor?\n\n"
+                    "This stops the server, removes the sign-in entry and deletes everything in {folder}, "
+                    "including the WhatsApp link and saved messages.\n\n"
+                    "Afterwards, log out this PC under Linked devices in WhatsApp on your phone.")
+
+
+def can_uninstall():
+    # The Store edition has no uninstall here: Windows removes packaged apps itself.
+    check = getattr(whatsapp_setup, "can_uninstall", None)
+    return bool(check and check())
+
+
+def run_uninstall(parent, confirmed=False):
+    """Ask unless the window already did, then start the cleanup. True once it has started."""
+    if not can_uninstall():
+        return False
+    prompt = UNINSTALL_PROMPT.format(folder=whatsapp_setup.DATA_HOME)
+    if not confirmed and not messagebox.askyesno("WA MCP", prompt, icon="warning", default="no", parent=parent):
+        return False
+    try:
+        whatsapp_setup.uninstall()
+    except (OSError, subprocess.SubprocessError):
+        messagebox.showerror("WA MCP", "Could not start the uninstall. Close WA MCP from the tray menu and "
+                             "delete " + str(whatsapp_setup.DATA_HOME) + " yourself.", parent=parent)
+        return False
+    return True
 
 
 def exchange(proc, outgoing, events):
@@ -60,6 +88,7 @@ class MonitorController:
         self.startup_note = ""
         self.state = blank(service="Starting") if autostart else blank()
         self.blank = blank
+        self.removable = can_uninstall()
         Thread(target=self.worker, args=(bridge,), daemon=True).start()
         self.submit("start" if autostart else "check")
         root.after(65, self.drain)
@@ -163,7 +192,7 @@ class MonitorController:
             return
         s = self.state
         packet = dict(service=s.service, wa=s.whatsapp, mcp=s.mcp, owned=s.owned, retry=self.retry_id is not None,
-                      startup=self.startup, startup_note=self.startup_note,
+                      startup=self.startup, startup_note=self.startup_note, can_uninstall=self.removable,
                       paused=bool(self.pause_marker and self.pause_marker.exists()),
                       time=self.checked, hint=s.hint, show=show, busy=self.busy, helper=client_command(),
                       events=list(self.journal), qr=base64.b64encode(s.qr).decode() if self.want_qr and s.qr else None)
@@ -192,6 +221,10 @@ class MonitorController:
                 self.startup_note = ""
                 self.render()
             self.commands.put(event)
+        elif event == "uninstall":
+            # The window asked for confirmation. The cleanup waits for this process to exit.
+            if run_uninstall(self.root, confirmed=True):
+                self.close()
         elif event == "startup_settings":
             try:
                 os.startfile("ms-settings:startupapps")

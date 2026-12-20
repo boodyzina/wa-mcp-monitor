@@ -81,7 +81,8 @@ def protect(data, *, decrypt=False):
             free(target.ptr)
 
 
-def install():
+def install(ask_startup=None):
+    # Windows manages the packaged app's startup task and uninstall.
     (DATA_HOME / "data").mkdir(parents=True, exist_ok=True)
     token = DATA_HOME / "token.dpapi"
     if not token.exists():

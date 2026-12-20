@@ -30,9 +30,9 @@ Your contacts' messages are part of your WhatsApp data. Only connect agents you 
 
 ## Removing your data
 
-Unlink the device in WhatsApp on your phone (Settings > Linked devices), quit the monitor, and delete
-`%LOCALAPPDATA%\WhatsAppMCP`. Turn off "Start at sign-in" in the app first, or delete the
-"WhatsApp MCP Monitor at sign-in" task in Task Scheduler.
+Uninstall the app with **Settings > Uninstall** in the app, or in Windows **Settings > Apps > Installed
+apps**. This deletes `%LOCALAPPDATA%\WhatsAppMCP` with everything listed above and removes the sign-in
+entry. Then unlink the device in WhatsApp on your phone (Settings > Linked devices).
 
 ## Contact
 

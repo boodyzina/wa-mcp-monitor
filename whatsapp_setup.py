@@ -7,9 +7,10 @@ import shutil
 import stat
 import subprocess
 import sys
+import winreg
 
 # Written by build-fast-monitor.ps1 from the server binary this build bundles (after it is signed).
-from build_info import SERVER_HASH
+from build_info import SERVER_HASH, VERSION
 
 
 APP_NAME = "WhatsApp MCP Monitor"
@@ -19,6 +20,7 @@ ASSETS = Path(__file__).resolve().parent
 STATE = "installed-v1"
 LEGACY_TOKEN = Path(os.environ["USERPROFILE"]) / "Documents/Codex/tools/whatsapp-mcp/token.dpapi"
 POWERSHELL = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\WhatsAppMCPMonitor"
 
 
 def notice_path():
@@ -225,15 +227,95 @@ def installed_runtime():
     return getattr(sys, "frozen", False) and ASSETS == DATA_HOME / "_internal"
 
 
-def install():
+def register_uninstall(installed):
+    """List the app in Windows Settings > Apps > Installed apps, for this user only."""
+    size = sum(f.stat().st_size for f in installed.parent.rglob("*") if f.is_file()) // 1024
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY, 0, winreg.KEY_SET_VALUE) as key:
+        for name, value in (("DisplayName", APP_NAME), ("DisplayVersion", VERSION), ("Publisher", "AZ Digital"),
+                            ("DisplayIcon", str(installed)), ("InstallLocation", str(installed.parent)),
+                            ("UninstallString", f'"{installed}" --uninstall'),
+                            ("URLInfoAbout", "https://github.com/boodyzina/wa-mcp-monitor")):
+            winreg.SetValueEx(key, name, 0, winreg.REG_SZ, value)
+        for name, value in (("NoModify", 1), ("NoRepair", 1), ("EstimatedSize", size)):
+            winreg.SetValueEx(key, name, 0, winreg.REG_DWORD, value)
+
+
+def install(ask_startup=None):
+    """Copy the app to the local app-data folder. ask_startup() decides sign-in startup on a first install."""
     if not getattr(sys, "frozen", False):
         return None
     if installed_runtime():
         return None
+    first = not (DATA_HOME / f"{APP_NAME}.exe").exists()
     install_payload(DATA_HOME, ASSETS)
     installed = install_runtime(DATA_HOME, ASSETS)
+    register_uninstall(installed)
     try:
-        configure_startup(installed)
+        if first:
+            # Never add a sign-in entry without asking. It can be changed later in Settings.
+            if ask_startup is not None and ask_startup():
+                configure_startup(installed)
+        elif startup_status() in ("on", "windows"):
+            # An update keeps the user's earlier choice and only repairs the existing entry.
+            configure_startup(installed)
     except (OSError, subprocess.SubprocessError):
         return "Windows sign-in setup could not be registered. Open the monitor to run the server."
     return None
+
+
+def can_uninstall():
+    return getattr(sys, "frozen", False) and (DATA_HOME / f"{APP_NAME}.exe").is_file()
+
+
+def uninstall():
+    """Start a cleanup process that waits for this one to exit, then removes everything the app added.
+
+    It stops the monitor and server, removes the sign-in task or shortcut and the Installed apps entry,
+    and deletes the local app-data folder with the WhatsApp link and saved messages.
+    """
+    registry = "HKCU:\\" + UNINSTALL_KEY
+    script = rf"""
+$ErrorActionPreference = 'Continue'
+$parent = {os.getpid()}
+$folder = {literal(DATA_HOME)}
+$appName = {literal(APP_NAME)}
+$taskName = {literal(TASK_NAME)}
+$exe = Join-Path $folder ($appName + '.exe')
+try {{ Wait-Process -Id $parent -Timeout 60 -ErrorAction Stop }} catch {{}}
+$prefix = $folder.TrimEnd('\') + '\'
+Get-Process | Where-Object {{ $_.Path -and $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) }} |
+    ForEach-Object {{ Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue; $_.WaitForExit(5000) | Out-Null }}
+try {{
+    Import-Module (Join-Path $PSHOME 'Modules\ScheduledTasks\ScheduledTasks.psd1')
+    $task = Get-ScheduledTask -TaskName $taskName -TaskPath '\' -ErrorAction SilentlyContinue
+    if ($task -and $task.Actions.Count -eq 1 -and $task.Actions[0].Execute.Trim('"') -eq $exe) {{
+        Unregister-ScheduledTask -TaskName $taskName -TaskPath '\' -Confirm:$false
+    }}
+}} catch {{}}
+$shell = New-Object -ComObject WScript.Shell
+$link = Join-Path ([Environment]::GetFolderPath('Startup')) ($appName + '.lnk')
+if ((Test-Path -LiteralPath $link) -and $shell.CreateShortcut($link).TargetPath -eq $exe) {{
+    Remove-Item -LiteralPath $link -Force
+}}
+Remove-Item -LiteralPath {literal(registry)} -Recurse -Force -ErrorAction SilentlyContinue
+$item = Get-Item -LiteralPath $folder -Force -ErrorAction SilentlyContinue
+if ($item -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {{
+    for ($i = 0; $i -lt 15 -and (Test-Path -LiteralPath $folder); $i++) {{
+        # Directory.Delete removes links inside the folder without following them.
+        try {{ [IO.Directory]::Delete($folder, $true) }} catch {{ Start-Sleep -Seconds 1 }}
+    }}
+}}
+if (Test-Path -LiteralPath $folder) {{
+    $shell.Popup("Some files could not be removed. Delete this folder yourself:`n$folder", 0, $appName, 48) | Out-Null
+}} else {{
+    $shell.Popup("$appName was removed from this PC.", 0, $appName, 64) | Out-Null
+}}
+"""
+    command = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    arguments = [POWERSHELL, "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", command]
+    detached = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+    try:
+        # Outlive this process even when Task Scheduler started it inside a job.
+        subprocess.Popen(arguments, creationflags=detached | subprocess.CREATE_BREAKAWAY_FROM_JOB, close_fds=True)
+    except OSError:
+        subprocess.Popen(arguments, creationflags=detached, close_fds=True)

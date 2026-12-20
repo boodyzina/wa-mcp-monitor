@@ -16,7 +16,8 @@ QR code, and gives agents the local connection details.
 - Links to your WhatsApp account as a linked device (like WhatsApp Web), using a QR code.
 - Serves MCP on `http://127.0.0.1:18457/mcp`, reachable from this PC only, protected by a random
   token that is created on first run and stored encrypted for your Windows account (DPAPI).
-- Starts at Windows sign-in (you can turn this off in the app).
+- Asks on first install whether to start at Windows sign-in. You can change this later in Settings.
+- Installs for your Windows account only, to `%LOCALAPPDATA%\WhatsAppMCP`, without administrator rights.
 - Sends nothing anywhere except to WhatsApp itself. See the [privacy policy](PRIVACY.md).
 
 ## Download
@@ -24,6 +25,11 @@ QR code, and gives agents the local connection details.
 Get `WhatsApp-MCP-Monitor.exe` from the [latest release](https://github.com/boodyzina/wa-mcp-monitor/releases/latest).
 Each release lists SHA-256 checksums in `SHA256SUMS.txt`, and every file is built by
 [GitHub Actions](.github/workflows/build.yml) from the tagged source.
+
+To uninstall, use **Settings > Uninstall** in the app, or Windows **Settings > Apps > Installed apps >
+WhatsApp MCP Monitor**. Uninstalling stops the server, removes the sign-in entry and deletes
+`%LOCALAPPDATA%\WhatsAppMCP`, including the WhatsApp link and saved messages. Afterwards, log out the
+PC under **Linked devices** in WhatsApp on your phone.
 
 ## Build from source
 

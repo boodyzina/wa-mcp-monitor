@@ -18,7 +18,7 @@ partial class MonitorView{
     int Preview(string[] args){
         win.ShowActivated=false;win.ShowInTaskbar=false;win.WindowStartupLocation=WindowStartupLocation.Manual;
         win.Left=-4000;win.Top=-3000;
-        var data=new Status{time="18:42:07",busy="",hint="",service="Running",wa="Connected",mcp="Verified",owned=true,startup="on",
+        var data=new Status{time="18:42:07",busy="",hint="",service="Running",wa="Connected",mcp="Verified",owned=true,startup="on",can_uninstall=true,
             helper="\"C:\\Users\\Example\\AppData\\Local\\Microsoft\\WindowsApps\\az-mcp-headers.exe\" --headers",
             events=new[]{"18:42:07|WhatsApp connected","18:42:06|MCP access verified","18:42:06|Local server running","18:42:05|Starting local server","18:42:05|Monitor started"}};
         Update(data);

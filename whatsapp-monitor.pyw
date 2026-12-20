@@ -1,4 +1,4 @@
-from monitor_controller import MonitorController
+from monitor_controller import MonitorController, run_uninstall
 import ctypes
 from ctypes import wintypes
 from dataclasses import dataclass
@@ -339,6 +339,13 @@ class Monitor(MonitorController):
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--interrupt":
         sys.exit(0 if interrupt_console(int(sys.argv[2])) else 1)
+    if sys.argv[1:] == ["--uninstall"]:
+        # Windows Settings > Apps > Installed apps runs this.
+        app = tk.Tk()
+        app.withdraw()
+        run_uninstall(app)
+        app.destroy()
+        sys.exit(0)
     startup = sys.argv[1:] == ["--startup"]
     milestone("sign-in launch" if startup else "manual launch")
     instance = acquire_monitor(show_existing=not startup)
@@ -348,7 +355,10 @@ if __name__ == "__main__":
             app = tk.Tk()
             app.withdraw()
             try:
-                setup_note = install()
+                setup_note = install(lambda: messagebox.askyesno(
+                    WINDOW_TITLE, "Start WhatsApp MCP Monitor when you sign in to Windows?\n\n"
+                    "It waits in the notification area so your AI agents can reach WhatsApp. "
+                    "You can change this any time in Settings.", parent=app))
             except (OSError, ValueError, subprocess.SubprocessError):
                 messagebox.showerror(WINDOW_TITLE, "Setup could not finish. Check available disk space and access to your Windows local app-data folder.", parent=app)
                 app.destroy()
