@@ -1,0 +1,38 @@
+name: MCP client report
+description: Tell us whether WA MCP Monitor works with your AI agent or MCP client
+labels: [client-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports like this let us mark client configurations as verified in the README.
+        **Replace your token with `PASTE_TOKEN_HERE` before posting.**
+  - type: input
+    id: client
+    attributes:
+      label: Client and version
+      placeholder: "Cursor 1.x, VS Code 1.x, Windsurf, Claude Desktop + mcp-remote ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Did it work?
+      options:
+        - "Yes, connection_status and other tools work"
+        - "Partly"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration you used (token removed)
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything others should know, such as where the config file lives.

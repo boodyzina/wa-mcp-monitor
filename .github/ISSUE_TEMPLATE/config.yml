@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/boodyzina/wa-mcp-monitor/security/advisories/new
+    about: Please report security problems privately.
+  - name: Questions about a WhatsApp tool (upstream server)
+    url: https://github.com/StephanMeijer/whatsapp-mcp/issues
+    about: Tool behaviour and protocol questions belong to the whatsapp-mcp server.

@@ -1,0 +1,30 @@
+# WA MCP Monitor
+
+> WA MCP Monitor is a free, open-source (MPL-2.0) Windows tray app that runs a local Model Context Protocol (MCP) server for a personal WhatsApp account, so AI agents on the same PC (Claude Code, OpenAI Codex, VS Code, Cursor and other MCP clients) can read, search and send WhatsApp messages. It installs from one .exe without admin rights, links WhatsApp with a QR code, and gives copy-paste agent configuration. Not affiliated with WhatsApp or Meta.
+
+Key facts:
+
+- Platform: Windows 10 and 11, 64-bit. Not available for macOS or Linux (use the upstream whatsapp-mcp server there).
+- Download: https://github.com/boodyzina/wa-mcp-monitor/releases/latest/download/WhatsApp-MCP-Monitor.exe
+- MCP transport: Streamable HTTP at http://127.0.0.1:18457/mcp (localhost only).
+- Authentication: `Authorization: Bearer <token>`. The token is created on first run and stored encrypted with Windows DPAPI. Agents get it from a headers helper: `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "%LOCALAPPDATA%\WhatsAppMCP\whatsapp-mcp-headers.ps1"`.
+- Claude Code setup: `claude mcp add-json --scope local whatsapp-mcp '{"type":"http","url":"http://127.0.0.1:18457/mcp","headersHelper":"<helper command>"}'` (the app's Agent setup screen gives the exact command).
+- Codex setup: `[mcp_servers.whatsapp-mcp]` with `url = "http://127.0.0.1:18457/mcp"` and `http_headers_helper = "<helper command>"` in ~/.codex/config.toml.
+- Server: bundles the open-source whatsapp-mcp server (Go, built on the whatsmeow library) v0.6.1, unmodified. It links as a WhatsApp linked device, like WhatsApp Web, and keeps a local SQLite archive with full-text search.
+- 31 tools: connection_status, list_chats, list_messages, search_messages, recent_messages, message_context, message_receipts, poll_results, fetch_older_messages, get_media, list_status_updates, list_calls, search_contacts, check_number, contact_info, get_profile_picture, group_info, send_message, send_media, send_location, send_contact, send_poll, forward_message, react, edit_message, delete_message, post_status, mark_read, set_chat_state, set_disappearing_timer, reject_call. Group administration tools are disabled.
+- Privacy: no telemetry, analytics or update checks; the only network traffic is WhatsApp's, for the linked account. Data lives in %LOCALAPPDATA%\WhatsAppMCP.
+- Risk: it uses an unofficial WhatsApp Web protocol implementation. WhatsApp's Terms of Service forbid unofficial clients and automated messaging, and accounts can be suspended.
+- Not the WhatsApp Business API; it works with a personal WhatsApp account and needs no Meta developer account.
+
+## Docs
+
+- [README](https://github.com/boodyzina/wa-mcp-monitor/blob/main/README.md): features, quick start, agent setup for Claude Code, Codex, VS Code, Cursor and mcp-remote, tool reference, troubleshooting, FAQ
+- [Privacy policy](https://github.com/boodyzina/wa-mcp-monitor/blob/main/PRIVACY.md): what is stored and what connects to the internet
+- [Security policy](https://github.com/boodyzina/wa-mcp-monitor/blob/main/SECURITY.md): security model and how to report vulnerabilities
+- [Changelog](https://github.com/boodyzina/wa-mcp-monitor/blob/main/CHANGELOG.md): release history
+
+## Optional
+
+- [Upstream whatsapp-mcp server](https://github.com/StephanMeijer/whatsapp-mcp): full tool reference and server options
+- [Model Context Protocol](https://modelcontextprotocol.io): the protocol specification
+- [Contributing](https://github.com/boodyzina/wa-mcp-monitor/blob/main/CONTRIBUTING.md): build from source and send changes
