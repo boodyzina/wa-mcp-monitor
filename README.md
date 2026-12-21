@@ -17,6 +17,7 @@ One installer. No Python, no Go, no Docker, no terminal. Scan a QR code, copy on
 [![GitHub stars](https://img.shields.io/github/stars/boodyzina/wa-mcp-monitor?style=social)](https://github.com/boodyzina/wa-mcp-monitor/stargazers)
 
 **[Download for Windows](https://github.com/boodyzina/wa-mcp-monitor/releases/latest/download/WhatsApp-MCP-Monitor.exe)** ·
+[Website](https://boodyzina.github.io/wa-mcp-monitor/) ·
 [Quick start](#quick-start) ·
 [Connect an agent](#connect-your-ai-agent) ·
 [Tools](#all-31-tools) ·
@@ -25,12 +26,6 @@ One installer. No Python, no Go, no Docker, no terminal. Scan a QR code, copy on
 <img src="docs/images/overview.png" width="720" alt="WA MCP Monitor showing WhatsApp connected, the local MCP server running and MCP access verified">
 
 </div>
-
-> [!WARNING]
-> **Not affiliated with WhatsApp or Meta.** "WhatsApp" is a trademark of WhatsApp LLC. This app uses
-> an unofficial implementation of the WhatsApp Web protocol. WhatsApp's Terms of Service do not allow
-> unofficial clients or automated messaging, and WhatsApp can suspend accounts that use them.
-> **Use it at your own risk**, and read [Is my account safe?](#is-my-whatsapp-account-safe) first.
 
 ---
 

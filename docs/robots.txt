@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://boodyzina.github.io/wa-mcp-monitor/sitemap.xml

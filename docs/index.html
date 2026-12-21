@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp MCP Server for Windows: connect Claude Code &amp; Codex to WhatsApp | WA MCP Monitor</title>
+<meta name="description" content="Free, open-source Windows app that runs a local WhatsApp MCP server. Scan a QR code, paste one command, and let Claude Code, Codex and other AI agents read, search and send your WhatsApp messages. 31 tools, local and private.">
+<link rel="canonical" href="https://boodyzina.github.io/wa-mcp-monitor/">
+<link rel="icon" type="image/png" href="images/icon.png">
+<meta name="theme-color" content="#0d1512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WA MCP Monitor">
+<meta property="og:title" content="WhatsApp MCP server for Windows: connect AI agents to WhatsApp">
+<meta property="og:description" content="One installer, scan a QR code, paste one command. Claude Code, Codex and other MCP clients get 31 WhatsApp tools. Free, open source, local only.">
+<meta property="og:url" content="https://boodyzina.github.io/wa-mcp-monitor/">
+<meta property="og:image" content="https://boodyzina.github.io/wa-mcp-monitor/images/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WhatsApp MCP server for Windows">
+<meta name="twitter:description" content="Connect Claude Code, Codex and other AI agents to your WhatsApp in 2 minutes. Free and open source.">
+<meta name="twitter:image" content="https://boodyzina.github.io/wa-mcp-monitor/images/social-preview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WA MCP Monitor",
+  "alternateName": "WhatsApp MCP Monitor",
+  "description": "Windows tray app that runs a local Model Context Protocol (MCP) server for a personal WhatsApp account, so AI agents such as Claude Code and OpenAI Codex can read, search and send WhatsApp messages.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "url": "https://boodyzina.github.io/wa-mcp-monitor/",
+  "downloadUrl": "https://github.com/boodyzina/wa-mcp-monitor/releases/latest/download/WhatsApp-MCP-Monitor.exe",
+  "softwareVersion": "1.3.0",
+  "license": "https://www.mozilla.org/en-US/MPL/2.0/",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "screenshot": "https://boodyzina.github.io/wa-mcp-monitor/images/overview.png",
+  "codeRepository": "https://github.com/boodyzina/wa-mcp-monitor"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "What is a WhatsApp MCP server?",
+     "acceptedAnswer": {"@type": "Answer", "text": "An MCP (Model Context Protocol) server exposes tools that AI assistants can call. A WhatsApp MCP server gives an assistant tools such as list_chats, search_messages and send_message for your WhatsApp account, so you can ask it things like \"what did I miss today?\" in plain language."}},
+    {"@type": "Question", "name": "How do I connect Claude Code to WhatsApp on Windows?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Install WA MCP Monitor, link WhatsApp by scanning the QR code, then open Agent setup, copy the Claude Code command and run it in PowerShell 7. Claude Code then connects to the local server at http://127.0.0.1:18457/mcp."}},
+    {"@type": "Question", "name": "Is WA MCP Monitor free?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and open source under the MPL-2.0 licence."}},
+    {"@type": "Question", "name": "Does it use the WhatsApp Business API?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No. It links to your personal WhatsApp account as a linked device, like WhatsApp Web, using the unofficial whatsmeow library. It needs no Meta developer account or API fees."}},
+    {"@type": "Question", "name": "Is it safe for my WhatsApp account?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Using an unofficial client is against WhatsApp's Terms of Service, and WhatsApp can suspend accounts that use them, especially for automated or bulk messaging. Use it for your own everyday messages and keep send approvals on. The risk is yours."}},
+    {"@type": "Question", "name": "Does it work on macOS or Linux?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No, WA MCP Monitor is Windows-only. On macOS or Linux, run the upstream whatsapp-mcp server directly with Docker or systemd."}}
+  ]
+}
+</script>
+<style>
+:root{--bg:#0d1512;--panel:#141d1a;--line:#24332d;--text:#e6efeb;--soft:#a9bbb3;--mint:#6ee7b7;--mint-ink:#062b1e;--amber:#f5c46b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--mint)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none}
+.brand img{width:32px;height:32px}
+nav a{color:var(--soft);text-decoration:none;margin-left:22px;font-size:15px}
+nav a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;padding:40px 0 72px}
+h1{font-size:46px;line-height:1.1;margin:0 0 18px;letter-spacing:-.5px}
+h1 em{font-style:normal;color:var(--mint)}
+.lead{font-size:19px;color:var(--soft);margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.btn.primary{background:var(--mint);color:var(--mint-ink)}
+.btn.ghost{border:1px solid var(--line);color:var(--text)}
+.small{font-size:14px;color:var(--soft);margin-top:14px}
+.shot{width:100%;border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px #0009}
+section{padding:64px 0;border-top:1px solid var(--line)}
+h2{font-size:32px;margin:0 0 10px}
+.sub{color:var(--soft);margin:0 0 32px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.steps img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:12px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--mint-ink);font-weight:700;margin-right:8px}
+.prompts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.prompt{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:8px;padding:12px 16px;font-style:italic}
+pre{background:#0a0f0d;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:"Cascadia Code",Consolas,monospace}
+.tools{columns:3;font-family:"Cascadia Code",Consolas,monospace;font-size:14px;color:var(--soft)}
+.tools span{display:block}
+.warn{background:#231d10;border:1px solid #5a4620;border-radius:12px;padding:18px 20px;color:#f1dcb2}
+.warn strong{color:var(--amber)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--soft);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--soft);font-size:14px}
+@media (max-width:860px){
+  .hero,.steps,.grid,.prompts{grid-template-columns:1fr}
+  h1{font-size:36px}
+  .tools{columns:2}
+  nav{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><img src="images/icon.png" alt="">WA MCP Monitor</a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#agents">Agents</a>
+    <a href="#tools">Tools</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/boodyzina/wa-mcp-monitor">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <h1>Connect AI agents to <em>WhatsApp</em> on Windows</h1>
+    <p class="lead">A free, open-source WhatsApp MCP server in one installer. Scan a QR code, paste one command, and Claude Code, Codex or any MCP client can read, search and send your WhatsApp messages, all from your own PC.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/boodyzina/wa-mcp-monitor/releases/latest/download/WhatsApp-MCP-Monitor.exe">Download for Windows</a>
+      <a class="btn ghost" href="https://github.com/boodyzina/wa-mcp-monitor">View on GitHub</a>
+    </div>
+    <p class="small">Windows 10 and 11 · No admin rights · MPL-2.0 · Not affiliated with WhatsApp or Meta</p>
+  </div>
+  <img class="shot" src="images/overview.png" width="850" height="674" alt="WA MCP Monitor showing WhatsApp connected, the local MCP server running and MCP access verified">
+</div>
+
+<section id="how">
+  <h2>Set up in 2 minutes</h2>
+  <p class="sub">No Python, no Go, no Docker, no terminal that has to stay open. The app installs and supervises the server for you.</p>
+  <div class="steps">
+    <div><h3><span class="num">1</span>Install</h3><p>Run the installer. It installs for your Windows account only and lives in the notification area.</p></div>
+    <div><h3><span class="num">2</span>Link WhatsApp</h3><p>Scan the QR code with your phone under <b>Linked devices</b>, just like WhatsApp Web.</p><img src="images/qr-pairing.png" alt="QR code pairing screen with step-by-step instructions" loading="lazy"></div>
+    <div><h3><span class="num">3</span>Connect your agent</h3><p>Open <b>Agent setup</b>, copy the command for your client and run it. Done.</p><img src="images/agent-setup.png" alt="Agent setup screen with a copy-paste Claude Code command" loading="lazy"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Just ask</h2>
+  <p class="sub">Once connected, talk to your agent in plain language.</p>
+  <div class="prompts">
+    <div class="prompt">"What did I miss on WhatsApp today? One line per chat."</div>
+    <div class="prompt">"Find the address Sarah sent me last month."</div>
+    <div class="prompt">"Which messages from the last 3 days still need a reply?"</div>
+    <div class="prompt">"Send a poll to the team group: Friday or Saturday?"</div>
+    <div class="prompt">"Download the PDF Ahmed sent yesterday and summarise it."</div>
+    <div class="prompt">"Draft replies to unanswered customer messages, but don't send yet."</div>
+  </div>
+</section>
+
+<section>
+  <h2>Why WA MCP Monitor</h2>
+  <p class="sub">Everything a WhatsApp MCP server needs on Windows, without the setup.</p>
+  <div class="grid">
+    <div class="card"><h3>One-click install</h3><p>A single per-user installer. Nothing to compile, no administrator rights.</p></div>
+    <div class="card"><h3>Local and private</h3><p>Listens on 127.0.0.1 only. No cloud relay, telemetry, analytics or update checks.</p></div>
+    <div class="card"><h3>Token protected</h3><p>A random bearer token, encrypted with Windows DPAPI and handed to agents by a headers helper.</p></div>
+    <div class="card"><h3>Live status</h3><p>See at a glance whether the server, the WhatsApp link and MCP access are working.</p></div>
+    <div class="card"><h3>Searchable archive</h3><p>Messages sync to a local SQLite archive with full-text search, even while your phone is offline.</p></div>
+    <div class="card"><h3>Verified builds</h3><p>Built by GitHub Actions from tagged source, with SHA-256 checksums for every release.</p></div>
+  </div>
+</section>
+
+<section id="agents">
+  <h2>Works with your agent</h2>
+  <p class="sub">Built-in setup for Claude Code and OpenAI Codex. Any client that supports MCP Streamable HTTP with an Authorization header works too, including VS Code, Cursor and Windsurf.</p>
+<pre><code># Claude Code (the app gives you this command with your own path)
+$mcp = @'
+{"type": "http", "url": "http://127.0.0.1:18457/mcp",
+ "headersHelper": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File \"...\\WhatsAppMCP\\whatsapp-mcp-headers.ps1\""}
+'@
+claude mcp add-json --scope local whatsapp-mcp $mcp</code></pre>
+  <p class="small">Full setup for every client: <a href="https://github.com/boodyzina/wa-mcp-monitor#connect-your-ai-agent">README › Connect your AI agent</a></p>
+</section>
+
+<section id="tools">
+  <h2>31 WhatsApp tools</h2>
+  <p class="sub">Read, search, send and manage chats. Group administration tools are turned off.</p>
+  <div class="tools">
+    <span>connection_status</span><span>list_chats</span><span>list_messages</span><span>search_messages</span><span>recent_messages</span><span>message_context</span><span>message_receipts</span><span>poll_results</span><span>fetch_older_messages</span><span>get_media</span><span>list_status_updates</span><span>list_calls</span><span>search_contacts</span><span>check_number</span><span>contact_info</span><span>get_profile_picture</span><span>group_info</span><span>send_message</span><span>send_media</span><span>send_location</span><span>send_contact</span><span>send_poll</span><span>forward_message</span><span>react</span><span>edit_message</span><span>delete_message</span><span>post_status</span><span>mark_read</span><span>set_chat_state</span><span>set_disappearing_timer</span><span>reject_call</span>
+  </div>
+</section>
+
+<section>
+  <div class="warn"><strong>Use at your own risk.</strong> WA MCP Monitor is not affiliated with WhatsApp or Meta. It uses an unofficial implementation of the WhatsApp Web protocol, and WhatsApp's Terms of Service do not allow unofficial clients or automated messaging. WhatsApp can suspend accounts that use them. Use it for your own everyday messages and keep send approvals on in your agent.</div>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <details><summary>What is a WhatsApp MCP server?</summary><p>An MCP (Model Context Protocol) server exposes tools that AI assistants can call. A WhatsApp MCP server gives an assistant tools such as list_chats, search_messages and send_message for your WhatsApp account, so you can ask it things like "what did I miss today?" in plain language.</p></details>
+  <details><summary>How do I connect Claude Code to WhatsApp on Windows?</summary><p>Install WA MCP Monitor, link WhatsApp by scanning the QR code, then open Agent setup, copy the Claude Code command and run it in PowerShell 7. Claude Code then connects to the local server at http://127.0.0.1:18457/mcp.</p></details>
+  <details><summary>Is it free?</summary><p>Yes. It is free and open source under the MPL-2.0 licence.</p></details>
+  <details><summary>Does it use the WhatsApp Business API?</summary><p>No. It links to your personal WhatsApp account as a linked device, like WhatsApp Web, using the unofficial whatsmeow library. It needs no Meta developer account or API fees.</p></details>
+  <details><summary>Is it safe for my WhatsApp account?</summary><p>Using an unofficial client is against WhatsApp's Terms of Service, and WhatsApp can suspend accounts that use them, especially for automated or bulk messaging. Use it for your own everyday messages and keep send approvals on. The risk is yours.</p></details>
+  <details><summary>Does it work on macOS or Linux?</summary><p>No, WA MCP Monitor is Windows-only. On macOS or Linux, run the upstream <a href="https://github.com/StephanMeijer/whatsapp-mcp">whatsapp-mcp</a> server directly with Docker or systemd.</p></details>
+  <p class="small">More answers in the <a href="https://github.com/boodyzina/wa-mcp-monitor#faq">README FAQ</a>.</p>
+</section>
+</main>
+
+<footer>
+  <p>WA MCP Monitor is free and open source (<a href="https://github.com/boodyzina/wa-mcp-monitor/blob/main/LICENSE">MPL-2.0</a>). It runs <a href="https://github.com/StephanMeijer/whatsapp-mcp">whatsapp-mcp</a>, built on <a href="https://github.com/tulir/whatsmeow">whatsmeow</a>. "WhatsApp" is a trademark of WhatsApp LLC; this project is not affiliated with WhatsApp or Meta.</p>
+  <p><a href="https://github.com/boodyzina/wa-mcp-monitor">GitHub</a> · <a href="https://github.com/boodyzina/wa-mcp-monitor/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/boodyzina/wa-mcp-monitor/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/boodyzina/wa-mcp-monitor/releases">Releases</a></p>
+</footer>
+</div>
+</body>
+</html>
