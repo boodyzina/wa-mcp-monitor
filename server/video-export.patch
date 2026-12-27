@@ -1,0 +1,147 @@
+diff --git a/cmd/whatsapp-mcp/main.go b/cmd/whatsapp-mcp/main.go
+index 6a9934e..a740363 100644
+--- a/cmd/whatsapp-mcp/main.go
++++ b/cmd/whatsapp-mcp/main.go
+@@ -84,6 +84,8 @@ func run() error {
+ 		return fmt.Errorf("connect to WhatsApp: %w", err)
+ 	}
+ 	defer client.Stop()
++	runCtx, endWork := context.WithCancel(ctx)
++	defer endWork()
+ 	if cfg.ExpireDisappearing {
+ 		client.ExpireDisappearing(time.Hour)
+ 	}
+@@ -93,6 +95,8 @@ func run() error {
+ 		AllowRecipients: cfg.AllowRecipients,
+ 		Logger:          log,
+ 		MediaDir:        cfg.MediaDir,
++		VideoDir:        os.Getenv("WHATSAPP_MCP_VIDEO_DIR"),
++		RunContext:      runCtx,
+ 		GroupAdmin:      cfg.EnableGroupAdmin,
+ 		InviteLinks:     cfg.AllowInviteLinks,
+ 		AllowStatus:     cfg.AllowStatus,
+diff --git a/internal/mcpserver/policy.go b/internal/mcpserver/policy.go
+index a343325..c010e22 100644
+--- a/internal/mcpserver/policy.go
++++ b/internal/mcpserver/policy.go
+@@ -24,6 +24,10 @@ type Options struct {
+ 	Logger *slog.Logger
+ 	// MediaDir, when set, is the only folder send_media may read files from.
+ 	MediaDir string
++	// VideoDir is the server-local directory for video exports. Empty disables exports.
++	VideoDir string
++	// RunContext cancels background work when the server shuts down.
++	RunContext context.Context
+ 	// GroupAdmin offers the tools that create, change and leave groups.
+ 	GroupAdmin bool
+ 	// InviteLinks lets group_invite_link work while AllowRecipients is set.
+diff --git a/internal/mcpserver/server.go b/internal/mcpserver/server.go
+index 56ed475..61365ca 100644
+--- a/internal/mcpserver/server.go
++++ b/internal/mcpserver/server.go
+@@ -76,6 +76,8 @@ type WhatsApp interface {
+ 	Names(ctx context.Context, jids []types.JID) (map[types.JID]string, error)
+ 	// Media downloads an archived media message's file.
+ 	Media(ctx context.Context, m store.Message) (wa.Media, error)
++	// SaveVideo saves an archived video to disk and reports whether it already exists.
++	SaveVideo(ctx context.Context, m store.Message, dir *os.Root) (exists bool, err error)
+ 	// SendMedia uploads and sends a file.
+ 	SendMedia(ctx context.Context, recipient string, f wa.OutgoingMedia) (store.Message, error)
+ 	// SendLocation sends a location pin.
+@@ -120,7 +122,11 @@ func New(version string, whatsapp WhatsApp, st *store.Store, opts Options) (*mcp
+ 	s := mcp.NewServer(&mcp.Implementation{Name: "whatsapp-mcp", Version: version}, &mcp.ServerOptions{
+ 		Instructions: instructions,
+ 	})
+-	registerTools(s, &tools{wa: whatsapp, store: st, policy: pol, mediaRoot: mediaRoot})
++	t := &tools{wa: whatsapp, store: st, policy: pol, mediaRoot: mediaRoot}
++	registerTools(s, t)
++	if opts.VideoDir != "" {
++		registerVideoTools(s, t, opts.VideoDir, opts.RunContext)
++	}
+ 	return s, nil
+ }
+ 
+diff --git a/internal/mcpserver/tools_test.go b/internal/mcpserver/tools_test.go
+index a02e9e9..6ed9ee7 100644
+--- a/internal/mcpserver/tools_test.go
++++ b/internal/mcpserver/tools_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"log/slog"
++	"os"
+ 	"slices"
+ 	"testing"
+ 	"time"
+@@ -37,8 +38,9 @@ type fakeWA struct {
+ 	lastMedia []byte
+ 
+ 	// media is returned by Media, or mediaErr.
+-	media    wa.Media
+-	mediaErr error
++	media     wa.Media
++	mediaErr  error
++	saveVideo func(context.Context, store.Message, *os.Root) (bool, error)
+ 
+ 	// fetch is returned by FetchOlder; fetchArgs records each call.
+ 	fetch     wa.FetchResult
+@@ -199,6 +201,10 @@ func (f *fakeWA) Media(_ context.Context, m store.Message) (wa.Media, error) {
+ 	return wa.Media{Kind: m.MediaType, MIMEType: f.media.MIMEType, FileName: f.media.FileName, Data: f.media.Data}, nil
+ }
+ 
++func (f *fakeWA) SaveVideo(ctx context.Context, m store.Message, dir *os.Root) (bool, error) {
++	return f.saveVideo(ctx, m, dir)
++}
++
+ func (f *fakeWA) SendLocation(_ context.Context, recipient string, lat, lon float64, name, address string) (store.Message, error) {
+ 	if f.writeErr != nil {
+ 		return store.Message{}, f.writeErr
+diff --git a/internal/store/store.go b/internal/store/store.go
+index e25b4a5..bad1bc4 100644
+--- a/internal/store/store.go
++++ b/internal/store/store.go
+@@ -411,6 +411,30 @@ func (s *Store) ListMessagesBefore(ctx context.Context, chatJID, messageID strin
+ 	return msgs, err
+ }
+ 
++// LastMessageSequence is the upper bound for a job over the current archive.
++func (s *Store) LastMessageSequence(ctx context.Context, chatJID string) (int64, error) {
++	var seq int64
++	err := s.db.WithContext(ctx).Model(&Message{}).Select("COALESCE(MAX(seq), 0)").
++		Where("chat_jid = ?", chatJID).Scan(&seq).Error
++	return seq, err
++}
++
++// VideoCandidates pages through videos and documents, which may contain video files.
++func (s *Store) VideoCandidates(ctx context.Context, chatJID string, after, through int64, since, until *int64) ([]Message, error) {
++	tx := s.db.WithContext(ctx).Where("chat_jid = ? AND deleted = ? AND seq > ? AND seq <= ?",
++		chatJID, false, after, through).
++		Where("media_type IN ?", []MediaKind{MediaVideo, MediaDocument})
++	if since != nil {
++		tx = tx.Where("timestamp >= ?", *since)
++	}
++	if until != nil {
++		tx = tx.Where("timestamp < ?", *until)
++	}
++	var msgs []Message
++	err := tx.Order("seq").Limit(100).Find(&msgs).Error
++	return msgs, err
++}
++
+ // RecentQuery selects messages in a time window, for RecentMessages.
+ type RecentQuery struct {
+ 	// Since is inclusive and required; Until is exclusive and optional.
+diff --git a/internal/wa/events.go b/internal/wa/events.go
+index f6dc066..93bbe44 100644
+--- a/internal/wa/events.go
++++ b/internal/wa/events.go
+@@ -207,6 +207,9 @@ func toMessage(e *events.Message, canon func(types.JID) types.JID) (store.Messag
+ 		MediaType: media,
+ 		MediaRef:  mediaRef(e.Message, e.Info.IsFromMe),
+ 	}
++	if e.IsViewOnce && m.MediaType == store.MediaVideo {
++		m.MediaRef = nil
++	}
+ 	m.Forwarded, m.ForwardingScore = forwarding(e.Message)
+ 	// History sync marks a message kept in the chat on its WebMessageInfo.
+ 	if e.SourceWebMsg.GetKeepInChat().GetKeepType() != waE2E.KeepType_KEEP_FOR_ALL {

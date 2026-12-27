@@ -20,7 +20,7 @@ One installer. No Python, no Go, no Docker, no terminal. Scan a QR code, copy on
 [Website](https://boodyzina.github.io/wa-mcp-monitor/) ·
 [Quick start](#quick-start) ·
 [Connect an agent](#connect-your-ai-agent) ·
-[Tools](#all-31-tools) ·
+[Tools](#all-33-tools) ·
 [FAQ](#faq)
 
 <img src="docs/images/overview.png" width="720" alt="WA MCP Monitor showing WhatsApp connected, the local MCP server running and MCP access verified">
@@ -37,7 +37,7 @@ One installer. No Python, no Go, no Docker, no terminal. Scan a QR code, copy on
 - [Quick start](#quick-start)
 - [Connect your AI agent](#connect-your-ai-agent)
   - [Claude Code](#claude-code) · [OpenAI Codex](#openai-codex) · [Other MCP clients](#other-mcp-clients)
-- [All 31 tools](#all-31-tools)
+- [All 33 tools](#all-33-tools)
 - [How it works](#how-it-works)
 - [Security and privacy](#security-and-privacy)
 - [Make your agent read-only or ask before sending](#make-your-agent-read-only-or-ask-before-sending)
@@ -56,7 +56,7 @@ One installer. No Python, no Go, no Docker, no terminal. Scan a QR code, copy on
 **WA MCP Monitor** is a free, open-source Windows tray app that runs a local
 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for your personal WhatsApp
 account. MCP is the open standard AI assistants use to call tools. Once it is running, any MCP client
-on your PC (Claude Code, OpenAI Codex, VS Code, Cursor and others) gets **31 WhatsApp tools**: list
+on your PC (Claude Code, OpenAI Codex, VS Code, Cursor and others) gets **33 WhatsApp tools**: list
 chats, read and search messages, catch up on what you missed, send texts, photos, polls and locations,
 react, download media, and more.
 
@@ -74,8 +74,8 @@ managing tokens and keeping a terminal open. WA MCP Monitor does all of that for
 | Uninstall | Find and delete files | **Settings > Uninstall, or Windows Installed apps** |
 
 The WhatsApp side is the open-source [whatsapp-mcp](https://github.com/StephanMeijer/whatsapp-mcp)
-server (built on [whatsmeow](https://github.com/tulir/whatsmeow)), compiled unmodified from a pinned
-release. WA MCP Monitor is the Windows app around it.
+server (built on [whatsmeow](https://github.com/tulir/whatsmeow)). WA MCP Monitor bundles a pinned
+release with local video export support.
 
 ## Features
 
@@ -96,6 +96,8 @@ release. WA MCP Monitor is the Windows app around it.
   restarts the server if it stops.
 - **Full local archive.** After linking, WhatsApp syncs your recent history to a local SQLite archive
   with full-text search, so agents can search messages even while your phone is offline.
+- **Video export.** Save individual videos or all available videos from a chat or group directly to
+  your PC. The export runs in the background and reports progress and failures.
 - **Switch accounts.** Link a different phone while keeping each account's archive separate.
 - **Verified builds.** Every release is built by [GitHub Actions](.github/workflows/build.yml) from the
   tagged source and published with SHA-256 checksums. The app checks the server's SHA-256 before
@@ -113,6 +115,7 @@ Once connected, just talk to your agent in plain language. A few ideas:
 
 **Find things**
 - *"Find the address Sarah sent me last month."*
+- *"Download all available videos from the Family group last month."*
 - *"Search my chats for the Wi-Fi password."*
 - *"Show me every message that mentions the invoice, with the date and who sent it."*
 - *"Download the PDF Ahmed sent yesterday and tell me what it says."*
@@ -316,7 +319,7 @@ These client configurations follow each client's documented format but are not t
 project. If one works (or doesn't) for you, please
 [open an issue](https://github.com/boodyzina/wa-mcp-monitor/issues) so we can mark it as verified.
 
-## All 31 tools
+## All 33 tools
 
 These are the tools your agent sees. Read tools only use the local archive or ask WhatsApp for
 information; write tools change something on WhatsApp.
@@ -335,6 +338,8 @@ information; write tools change something on WhatsApp.
 | `poll_results` | A poll's options, vote counts and who chose each |
 | `fetch_older_messages` | Ask your phone for older messages in a chat (up to 50 per call; phone must be online) |
 | `get_media` | Download a photo, video, voice note or document (up to 16 MB; images are shown to the agent) |
+| `download_videos` | Save a single video or all available archived videos from a direct chat or group to disk, with optional date filtering |
+| `video_download_status` | Check the latest export's progress, saved folder and failures, or cancel it |
 | `list_status_updates` | Status updates (stories), grouped by person, by default from the last 24 hours |
 | `list_calls` | Incoming calls: who, audio or video, when, and whether answered, rejected or missed |
 
@@ -370,6 +375,16 @@ information; write tools change something on WhatsApp.
 Full details are in the upstream [whatsapp-mcp tool reference](https://github.com/StephanMeijer/whatsapp-mcp#tools).
 Group administration tools (create, leave, change members) exist upstream but are **turned off** in
 this app, because removing people or leaving a group can't be undone by an agent.
+
+### Download videos
+
+Ask your agent to “download all available videos from the Family group” or give it a single
+message or date range. The export runs in the background and saves videos under the app profile's
+`Video Downloads` folder. The status tool returns the exact folder, counts and any failure report.
+WA MCP Monitor applies no file-size or total-count cap to this export. It needs enough free disk
+space and a media reference in the local archive. WhatsApp must still serve the video. If the
+archive is missing older messages, your agent can request older history from your linked phone
+before starting the export. Repeating an export skips files already saved.
 
 ## How it works
 
@@ -419,8 +434,7 @@ Read the full [privacy policy](PRIVACY.md) and [security policy](SECURITY.md).
 
 ## Make your agent read-only or ask before sending
 
-The monitor runs the server with the upstream defaults: all 31 tools above are available. Control what
-your agent may do in the agent itself.
+The monitor makes all 33 tools above available. Control what your agent may do in the agent itself.
 
 **Claude Code:** by default it asks before every MCP tool call. To allow reading freely and block
 writes entirely, add this to `.claude/settings.json` (project) or `~/.claude/settings.json` (all
@@ -619,7 +633,8 @@ No. Group administration tools are turned off in this app. Your agent can read g
 messages to groups you're in.
 
 ### Can it send voice notes, images and documents?
-Yes, with `send_media` (up to 16 MB). It can also download received media with `get_media`.
+Yes, with `send_media` (up to 16 MB). Use `get_media` for inline attachments or `download_videos`
+to save videos directly to disk.
 
 ### Does it handle WhatsApp calls?
 It can list incoming calls and decline one that is ringing. It can't make or answer calls.
@@ -647,8 +662,8 @@ python -m pip install pyinstaller==6.22.3
 
 The installer lands in `build/installer`. The build:
 
-1. Builds `whatsapp-mcp.exe` from the upstream source pinned in [server/upstream.json](server/upstream.json),
-   unmodified ([server/build-server.ps1](server/build-server.ps1)).
+1. Builds `whatsapp-mcp.exe` from the source pinned in [server/upstream.json](server/upstream.json)
+   with the local video export changes ([server/build-server.ps1](server/build-server.ps1)).
 2. Builds the window (`ui/`) and the Python monitor, which pins the SHA-256 of the server it ships with.
 3. Wraps everything into a one-file installer.
 

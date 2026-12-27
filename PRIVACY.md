@@ -16,6 +16,7 @@ Everything is stored in your Windows profile, in `%LOCALAPPDATA%\WhatsAppMCP` (M
 the app's own package folder), with access limited to your account:
 
 - the linked-device session and the messages, contacts and media the server receives;
+- explicitly exported videos and their download failure reports in the profile's `Video Downloads` folder;
 - the local access token, encrypted with Windows DPAPI for your account;
 - a short startup log with timings only (no messages, errors or account details).
 

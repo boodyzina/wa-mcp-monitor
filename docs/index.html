@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WhatsApp MCP Server for Windows: connect Claude Code &amp; Codex to WhatsApp | WA MCP Monitor</title>
-<meta name="description" content="Free, open-source Windows app that runs a local WhatsApp MCP server. Scan a QR code, paste one command, and let Claude Code, Codex and other AI agents read, search and send your WhatsApp messages. 31 tools, local and private.">
+<meta name="description" content="Free, open-source Windows app that runs a local WhatsApp MCP server. Let Claude Code, Codex and other agents search messages, send replies and save videos from chats and groups.">
 <link rel="canonical" href="https://boodyzina.github.io/wa-mcp-monitor/">
 <link rel="icon" type="image/png" href="images/icon.png">
 <meta name="theme-color" content="#0d1512">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WA MCP Monitor">
 <meta property="og:title" content="WhatsApp MCP server for Windows: connect AI agents to WhatsApp">
-<meta property="og:description" content="One installer, scan a QR code, paste one command. Claude Code, Codex and other MCP clients get 31 WhatsApp tools. Free, open source, local only.">
+<meta property="og:description" content="One installer, scan a QR code, paste one command. Claude Code, Codex and other MCP clients get 33 WhatsApp tools, including local video export from chats and groups.">
 <meta property="og:url" content="https://boodyzina.github.io/wa-mcp-monitor/">
 <meta property="og:image" content="https://boodyzina.github.io/wa-mcp-monitor/images/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -154,7 +154,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--soft);fo
     <div class="prompt">"Find the address Sarah sent me last month."</div>
     <div class="prompt">"Which messages from the last 3 days still need a reply?"</div>
     <div class="prompt">"Send a poll to the team group: Friday or Saturday?"</div>
-    <div class="prompt">"Download the PDF Ahmed sent yesterday and summarise it."</div>
+    <div class="prompt">"Download all available videos from the Family group last month."</div>
     <div class="prompt">"Draft replies to unanswered customer messages, but don't send yet."</div>
   </div>
 </section>
@@ -185,10 +185,10 @@ claude mcp add-json --scope local whatsapp-mcp $mcp</code></pre>
 </section>
 
 <section id="tools">
-  <h2>31 WhatsApp tools</h2>
-  <p class="sub">Read, search, send and manage chats. Group administration tools are turned off.</p>
+  <h2>33 WhatsApp tools</h2>
+  <p class="sub">Read, search, send, manage chats and save videos to your PC. Group administration tools are turned off.</p>
   <div class="tools">
-    <span>connection_status</span><span>list_chats</span><span>list_messages</span><span>search_messages</span><span>recent_messages</span><span>message_context</span><span>message_receipts</span><span>poll_results</span><span>fetch_older_messages</span><span>get_media</span><span>list_status_updates</span><span>list_calls</span><span>search_contacts</span><span>check_number</span><span>contact_info</span><span>get_profile_picture</span><span>group_info</span><span>send_message</span><span>send_media</span><span>send_location</span><span>send_contact</span><span>send_poll</span><span>forward_message</span><span>react</span><span>edit_message</span><span>delete_message</span><span>post_status</span><span>mark_read</span><span>set_chat_state</span><span>set_disappearing_timer</span><span>reject_call</span>
+    <span>connection_status</span><span>list_chats</span><span>list_messages</span><span>search_messages</span><span>recent_messages</span><span>message_context</span><span>message_receipts</span><span>poll_results</span><span>fetch_older_messages</span><span>get_media</span><span>download_videos</span><span>video_download_status</span><span>list_status_updates</span><span>list_calls</span><span>search_contacts</span><span>check_number</span><span>contact_info</span><span>get_profile_picture</span><span>group_info</span><span>send_message</span><span>send_media</span><span>send_location</span><span>send_contact</span><span>send_poll</span><span>forward_message</span><span>react</span><span>edit_message</span><span>delete_message</span><span>post_status</span><span>mark_read</span><span>set_chat_state</span><span>set_disappearing_timer</span><span>reject_call</span>
   </div>
 </section>
 
@@ -197,6 +197,7 @@ claude mcp add-json --scope local whatsapp-mcp $mcp</code></pre>
   <details><summary>What is a WhatsApp MCP server?</summary><p>An MCP (Model Context Protocol) server exposes tools that AI assistants can call. A WhatsApp MCP server gives an assistant tools such as list_chats, search_messages and send_message for your WhatsApp account, so you can ask it things like "what did I miss today?" in plain language.</p></details>
   <details><summary>How do I connect Claude Code to WhatsApp on Windows?</summary><p>Install WA MCP Monitor, link WhatsApp by scanning the QR code, then open Agent setup, copy the Claude Code command and run it in PowerShell 7. Claude Code then connects to the local server at http://127.0.0.1:18457/mcp.</p></details>
   <details><summary>Is it free?</summary><p>Yes. It is free and open source under the MPL-2.0 licence.</p></details>
+  <details><summary>Can I download every video from a chat or group?</summary><p>Yes. An export saves available archived videos directly to your PC. WA MCP Monitor has no file size or total count limit for video exports. Downloads depend on free disk space and whether WhatsApp still serves the video.</p></details>
   <details><summary>Does it use the WhatsApp Business API?</summary><p>No. It links to your personal WhatsApp account as a linked device, like WhatsApp Web, using the unofficial whatsmeow library. It needs no Meta developer account or API fees.</p></details>
   <details><summary>Is it safe for my WhatsApp account?</summary><p>Using an unofficial client is against WhatsApp's Terms of Service, and WhatsApp can suspend accounts that use them, especially for automated or bulk messaging. Use it for your own everyday messages and keep send approvals on. The risk is yours.</p></details>
   <details><summary>Does it work on macOS or Linux?</summary><p>No, WA MCP Monitor is Windows-only. On macOS or Linux, run the upstream <a href="https://github.com/StephanMeijer/whatsapp-mcp">whatsapp-mcp</a> server directly with Docker or systemd.</p></details>

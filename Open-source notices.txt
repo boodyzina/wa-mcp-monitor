@@ -1,9 +1,11 @@
 WA MCP · AZ Digital
 
-This distribution includes StephanMeijer's unmodified WhatsApp MCP v0.6.1.
+This distribution includes StephanMeijer's WhatsApp MCP v0.6.1 with AZ Digital's local video export changes.
 Source code and corresponding build instructions are available here:
 https://github.com/StephanMeijer/whatsapp-mcp/tree/v0.6.1
 Revision: cae6b92eb3d750957beebf4b7d7f64c8033f9097
+Video export source and build instructions:
+https://github.com/boodyzina/wa-mcp-monitor/tree/main/server
 WhatsApp MCP is licensed under the Mozilla Public License 2.0.
 
 Bundled Python and GUI components:

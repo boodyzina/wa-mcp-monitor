@@ -257,7 +257,8 @@ class Bridge:
                if not key.upper().startswith("WHATSAPP_MCP_")
                and key.upper() not in {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "DATABASE_URL"}}
         env.update(WHATSAPP_MCP_TOKEN=self.load_authorization().split(" ", 1)[1],
-                   WHATSAPP_MCP_ADDR=f"{ADDRESS}:{self.port}", DATABASE_URL="sqlite://data/whatsapp.db")
+                   WHATSAPP_MCP_ADDR=f"{ADDRESS}:{self.port}", DATABASE_URL="sqlite://data/whatsapp.db",
+                   WHATSAPP_MCP_VIDEO_DIR=str(self.data_home / "Video Downloads"))
         startup = subprocess.STARTUPINFO()
         startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         startup.wShowWindow = subprocess.SW_HIDE
